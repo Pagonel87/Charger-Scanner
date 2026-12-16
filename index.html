@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ricarica vicina</title>
-<meta name="claude:search" content="App per iPhone che elenca le colonnine pubbliche di ricarica per auto elettriche vicino alla posizione attuale, ordinabili per distanza o prezzo. Filtri per operatore, tipo di corrente AC o DC e velocità di ricarica, da lenta a ultra-rapida. Tariffe per operatore modificabili e stima del costo di una ricarica. Simile a un elenco di stazioni di ricarica EV.">
-<meta name="description" content="Elenco delle colonnine di ricarica pubbliche vicino a te, ordinabile per distanza o prezzo, con filtri per operatore, potenza e tipo AC/DC.">
+<meta name="claude:search" content="App per iPhone che elenca le colonnine pubbliche di ricarica per auto elettriche vicino alla posizione attuale, a un luogo cercato o lungo un percorso, ordinabili per distanza o prezzo. Profilo auto con connettori e potenza, stima di costo e tempo di ricarica, tariffe e abbonamenti per operatore, preferiti, filtri AC/DC e velocità. Simile a un elenco di stazioni di ricarica EV.">
+<meta name="description" content="Colonnine di ricarica pubbliche vicino a te, ordinabili per distanza o prezzo, con filtri per operatore, potenza e tipo AC/DC.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,56 +18,80 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f6fa,#0b1220);--card:light-dark(#fff,#151e30);--ink:light-dark(#10192b,#eef2fa);
 --mut:light-dark(#5b6678,#9aa6bb);--line:light-dark(#e3e8f0,#263149);--acc:#0b5cff;--acc2:light-dark(#e8efff,#1a2a52);
---ac:#0a8f6a;--dc:#e05a00;--best:#d6127e;--bad:#c62828}
+--ac:#0a8f6a;--dc:#e05a00;--best:#d6127e;--bad:#c62828;--lo:#0a8f6a;--mid:#c98a00;--hi:#d23c2c;--sk:light-dark(#e9edf3,#1f2940);--hd:0deg}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
 overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
-header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:14px 16px 12px;padding-top:calc(14px + env(safe-area-inset-top));margin-top:calc(-1*env(safe-area-inset-top))}
-.top{display:flex;align-items:center;gap:10px;max-width:760px;margin:auto}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:12px 16px 10px;padding-top:calc(12px + env(safe-area-inset-top));margin-top:calc(-1*env(safe-area-inset-top))}
+.top{display:flex;align-items:center;gap:8px;max-width:760px;margin:auto}
 h1{font-size:24px;line-height:1.1;margin:0;flex:1;font-weight:800;letter-spacing:-.01em}
-#loc{font-size:13px;opacity:.85;max-width:760px;margin:4px auto 0}
+#loc{font-size:13px;opacity:.88;max-width:760px;margin:4px auto 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button,select,input{font:inherit;font-size:16px;color:inherit}
 .ib{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:12px;min-width:44px;height:44px;padding:0 12px;font-weight:600;cursor:pointer}
-.ib:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
-main{max-width:760px;margin:auto;padding:12px 12px 40px}
+.ib[aria-pressed=true]{background:#fff;color:var(--acc)}
+.ib svg{width:20px;height:20px;vertical-align:middle}
+:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+main{max-width:760px;margin:auto;padding:10px 12px 40px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;flex:1 1 220px}
-.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:38px;font-weight:600;color:var(--mut);cursor:pointer}
+.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:38px;font-weight:600;color:var(--mut);cursor:pointer;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-select,input[type=number],input[type=text],input[type=password]{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;width:100%}
+select,input[type=number],input[type=text],input[type=password],input[type=search]{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;width:100%}
 .fbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600;cursor:pointer}
 .fbtn b{background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;font-size:13px;margin-left:4px}
-#filters{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-#filters[hidden]{display:none}
-#filters h3{font-size:14px;margin:12px 0 6px;color:var(--mut);font-weight:600}
-#filters h3:first-child{margin-top:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.panel[hidden]{display:none}
+.panel h3{font-size:14px;margin:12px 0 6px;color:var(--mut);font-weight:600}
+.panel h3:first-child{margin-top:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;min-height:36px;padding:0 12px;cursor:pointer;font-size:14px}
+.quick{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 10px;padding:0 12px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick .chip{flex:none}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:36px;padding:0 12px;cursor:pointer;font-size:14px}
+.panel .chip{background:var(--bg)}
 .chip[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
 .chip small{color:var(--mut);margin-left:3px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 label.ck{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px}
-label.ck input{width:20px;height:20px}
+label.ck input{width:20px;height:20px;flex:none}
 .links{display:flex;gap:14px;margin-top:10px}
 .links button{background:none;border:0;color:var(--acc);font-weight:600;padding:8px 0;cursor:pointer}
-#status{color:var(--mut);font-size:14px;margin:4px 2px 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.srch{display:flex;gap:8px;margin-top:8px}
+.srch input{flex:1}
+.sug{list-style:none;margin:8px 0 0;padding:0}
+.sug button{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer;font-size:14px}
+#rinfo{font-size:14px;color:var(--mut);margin-top:8px}
+#status{color:var(--mut);font-size:14px;margin:2px 2px 10px}
+#ptr{height:0;overflow:hidden;text-align:center;color:var(--mut);font-size:13px;transition:height .15s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;cursor:pointer}
 .card.best{border:2px solid var(--best)}
-.nm{font-weight:700;font-size:16px;line-height:1.25}
+.badge{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;grid-row:span 2;letter-spacing:-.02em}
+.nm{font-weight:700;font-size:16px;line-height:1.25;display:flex;gap:6px;align-items:flex-start}
+.nm span{flex:1}
+.star{background:none;border:0;padding:0 2px;margin:-8px -4px 0 0;min-width:36px;min-height:36px;font-size:22px;line-height:1;color:var(--mut);cursor:pointer}
+.star[aria-pressed=true]{color:#f5a400}
 .op{font-size:14px;color:var(--mut)}
 .pr{text-align:right;grid-row:span 2}
-.pr .v{font-size:22px;font-weight:800;line-height:1.1}
+.pr .v{font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap}
+.pr .v i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:2px}
+.lo i{background:var(--lo)}.mid i{background:var(--mid)}.hi i{background:var(--hi)}
 .pr .u{font-size:12px;color:var(--mut)}
-.pr .src{font-size:11px;color:var(--mut)}
 .pr .na{font-size:15px;color:var(--mut);font-weight:600}
-.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{font-size:13px;border-radius:8px;padding:2px 8px;background:var(--bg);border:1px solid var(--line)}
 .tag.AC{color:var(--ac);border-color:var(--ac)}.tag.DC{color:var(--dc);border-color:var(--dc)}
 .tag.cheap{background:var(--best);color:#fff;border-color:var(--best);font-weight:700}
 .tag.off{color:var(--bad);border-color:var(--bad)}
-.ft{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--mut)}
+.ft{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--mut);flex-wrap:wrap}
 .ft a{color:var(--acc);font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-.cost{font-size:13px;color:var(--mut)}
+.ft b{color:var(--ink);font-weight:600}
+.arr{display:none;width:18px;height:18px;vertical-align:-3px;margin-right:4px;transform:rotate(calc(var(--b) - var(--hd)));color:var(--acc)}
+.cmp .arr{display:inline-block}
+.fresh{font-size:12px;color:var(--mut);grid-column:1/-1}
+.sk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.sk div{height:12px;border-radius:6px;background:var(--sk);margin:8px 0}
 .empty{text-align:center;color:var(--mut);padding:40px 16px}
 .empty .big{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:6px}
 .pbtn{background:var(--acc);color:#fff;border:0;border-radius:12px;min-height:48px;padding:0 20px;font-weight:700;margin-top:14px;cursor:pointer}
@@ -75,32 +99,60 @@ label.ck input{width:20px;height:20px}
 dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:88vh;background:var(--card);color:var(--ink)}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(5,10,20,.55)}
-.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);flex:none}
-.dh h2{margin:0;font-size:19px}
-.db{padding:14px 16px;overflow:auto}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex:none}
+.dh h2{margin:0;font-size:19px;line-height:1.25}
+.db{padding:14px 16px 20px;overflow:auto}
 .db p{font-size:14px;color:var(--mut);margin:6px 0 10px}
-.db a{color:var(--acc)}
+.db a{color:var(--acc)}.db a.pbtn{color:#fff}
 .db label{font-size:14px;font-weight:600;display:block;margin:12px 0 4px}
-.tt{width:100%;border-collapse:collapse;font-size:14px}
-.tt th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;padding:4px 3px}
-.tt td{padding:3px}
-.tt input{min-height:38px;padding:0 6px;font-size:16px}
-.tt .x{background:none;border:0;color:var(--bad);font-size:20px;min-width:36px;min-height:38px;cursor:pointer}
-.xbtn{background:none;border:0;font-size:26px;line-height:1;min-width:44px;min-height:44px;cursor:pointer;color:var(--mut)}
+.db h3{font-size:16px;margin:22px 0 4px}
+.db h3:first-child{margin-top:0}
+.trf{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;display:grid;gap:8px}
+.trf .row2,.trf .row3{gap:6px}
+.trf small{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.trf input{min-height:40px;padding:0 8px}
+.trf .x{justify-self:end;background:none;border:0;color:var(--bad);font-weight:600;min-height:32px;cursor:pointer;font-size:14px}
+.xbtn{background:none;border:0;font-size:26px;line-height:1;min-width:44px;min-height:44px;cursor:pointer;color:var(--mut);flex:none}
 .note{font-size:12px;color:var(--mut)}
-@media(prefers-reduced-motion:no-preference){.card{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+.kv{display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:8px 0}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.cl{list-style:none;padding:0;margin:6px 0}
+.cl li{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.cl li small{color:var(--mut);display:block}
+.cl li b.ok{color:var(--lo)}.cl li b.ko{color:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts a,.acts button{flex:1 1 140px;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin:0}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.sk div{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}.arr{transition:transform .2s}}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
     <h1>Ricarica vicina</h1>
-    <button class="ib" id="refresh" aria-label="Aggiorna posizione">↻</button>
-    <button class="ib" id="openSet" aria-label="Impostazioni e tariffe">Tariffe</button>
+    <button class="ib" id="cmpBtn" aria-pressed="false" aria-label="Bussola: frecce di direzione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z" fill="currentColor"/></svg></button>
+    <button class="ib" id="refresh" aria-label="Aggiorna">↻</button>
+    <button class="ib" id="openSet" aria-label="Impostazioni, auto e tariffe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div id="loc">Posizione non ancora rilevata</div>
 </header>
 <main>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Dove cercare">
+      <button id="mGps" aria-pressed="true">Qui</button>
+      <button id="mPlace" aria-pressed="false">Luogo</button>
+      <button id="mRoute" aria-pressed="false">Percorso</button>
+    </div>
+  </div>
+  <section class="panel" id="where" hidden>
+    <form class="srch" id="wForm">
+      <input type="search" id="wQ" autocomplete="off" enterkeyhint="search">
+      <button class="fbtn" type="submit">Cerca</button>
+    </form>
+    <ul class="sug" id="wSug"></ul>
+    <div id="rinfo"></div>
+  </section>
+
   <div class="bar">
     <div class="seg" role="group" aria-label="Ordina per">
       <button id="sDist" aria-pressed="true">Più vicine</button>
@@ -108,8 +160,9 @@ dialog::backdrop{background:rgba(5,10,20,.55)}
     </div>
     <button class="fbtn" id="tFilt" aria-expanded="false">Filtri<b id="fCount" hidden>0</b></button>
   </div>
+  <div class="chips quick" id="quick"></div>
 
-  <section id="filters" hidden>
+  <section class="panel" id="filters" hidden>
     <h3>Tipo di corrente</h3>
     <div class="chips" id="fCur"></div>
     <h3>Velocità di ricarica</h3>
@@ -117,40 +170,68 @@ dialog::backdrop{background:rgba(5,10,20,.55)}
     <h3>Operatore / brand</h3>
     <div class="chips" id="fBrand"></div>
     <div class="row2" style="margin-top:12px">
-      <div><h3>Raggio di ricerca</h3>
-        <select id="radius"><option value="2">2 km</option><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option><option value="40">40 km</option></select></div>
-      <div><h3>Potenza minima</h3>
-        <select id="minKw"><option value="0">Qualsiasi</option><option value="11">≥ 11 kW</option><option value="22">≥ 22 kW</option><option value="50">≥ 50 kW</option><option value="100">≥ 100 kW</option><option value="150">≥ 150 kW</option></select></div>
+      <div><h3 id="radL">Raggio di ricerca</h3>
+        <select id="radius" aria-labelledby="radL"><option value="2">2 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option><option value="40">40 km</option></select></div>
+      <div><h3 id="kwL">Potenza minima</h3>
+        <select id="minKw" aria-labelledby="kwL"><option value="0">Qualsiasi</option><option value="11">≥ 11 kW</option><option value="22">≥ 22 kW</option><option value="50">≥ 50 kW</option><option value="100">≥ 100 kW</option><option value="150">≥ 150 kW</option></select></div>
     </div>
-    <label class="ck"><input type="checkbox" id="onlyOp" checked> Nascondi colonnine segnalate fuori servizio</label>
-    <label class="ck"><input type="checkbox" id="onlyPriced"> Mostra solo quelle con prezzo noto</label>
+    <div class="row2">
+      <div><h3 id="ptL">Prese minime</h3>
+        <select id="minPts" aria-labelledby="ptL"><option value="1">Qualsiasi</option><option value="2">Almeno 2</option><option value="4">Almeno 4</option><option value="6">Almeno 6</option></select></div>
+      <div></div>
+    </div>
+    <label class="ck"><input type="checkbox" id="onlyOp"> Nascondi colonnine segnalate fuori servizio</label>
+    <label class="ck"><input type="checkbox" id="pub"> Solo pubbliche (escludi private e riservate)</label>
+    <label class="ck"><input type="checkbox" id="free"> Senza tessera o abbonamento obbligatorio</label>
+    <label class="ck"><input type="checkbox" id="h24"> Aperte 24 ore (quando indicato)</label>
+    <label class="ck"><input type="checkbox" id="onlyPriced"> Solo con prezzo noto</label>
+    <label class="ck"><input type="checkbox" id="favOnly"> Solo preferiti</label>
     <div class="links"><button id="resetF">Azzera filtri</button><button id="closeF">Chiudi</button></div>
   </section>
 
+  <div id="ptr">Rilascia per aggiornare</div>
   <div id="status" aria-live="polite"></div>
   <div id="list"></div>
 </main>
 
 <dialog id="dlg">
-  <div class="dh"><h2>Impostazioni e tariffe</h2><button class="xbtn" id="closeSet" aria-label="Chiudi" autofocus>×</button></div>
+  <div class="dh"><h2>Impostazioni</h2><button class="xbtn" id="closeSet" aria-label="Chiudi" autofocus>×</button></div>
   <div class="db">
-    <label for="key">Chiave API Open Charge Map</label>
-    <input type="password" id="key" autocomplete="off" placeholder="Vuoto = chiave predefinita">
-    <p>Gratuita: crea un account su <a href="https://openchargemap.org/site/loginprovider/beginlogin" target="_blank" rel="noopener">openchargemap.org</a>, poi vai su <i>My Profile → My Apps → Register an application</i> e copia la chiave.</p>
-
-    <label for="kwh">kWh per la stima del costo di una ricarica</label>
+    <h3>La tua auto</h3>
+    <label class="ck" style="font-weight:400"><input type="checkbox" id="carOn"> Usa il profilo auto per filtri, costi e tempi</label>
+    <label>Connettori che puoi usare</label>
+    <div class="chips" id="carConn"></div>
+    <div class="row3">
+      <div><label for="carAc">AC max kW</label><input type="number" id="carAc" min="1" max="43" step="0.1" inputmode="decimal"></div>
+      <div><label for="carDc">DC max kW</label><input type="number" id="carDc" min="0" max="400" step="1" inputmode="numeric"></div>
+      <div><label for="carBat">Batteria kWh</label><input type="number" id="carBat" min="10" max="200" step="1" inputmode="numeric"></div>
+    </div>
+    <div class="row2">
+      <div><label for="carFrom">Ricarico dal %</label><input type="number" id="carFrom" min="0" max="99" step="5" inputmode="numeric"></div>
+      <div><label for="carTo">fino al %</label><input type="number" id="carTo" min="1" max="100" step="5" inputmode="numeric"></div>
+    </div>
+    <label for="kwh">kWh per la stima (se il profilo auto è spento)</label>
     <input type="number" id="kwh" min="1" max="150" step="1" inputmode="numeric">
 
-    <label>Le tue tariffe (€/kWh)</label>
-    <p>Il prezzo di una colonnina viene preso da qui, cercando il testo «Riconosce» nel nome dell'operatore. Se manca, si usa il prezzo pubblicato su Open Charge Map, quando c'è. I valori iniziali sono <b>indicativi</b> (prezzi a consumo senza abbonamento): correggili con le tariffe della tua app o del tuo abbonamento.</p>
-    <div style="overflow-x:auto">
-    <table class="tt"><thead><tr><th>Riconosce</th><th>AC</th><th>DC &lt;100</th><th>DC ≥100</th><th></th></tr></thead><tbody id="tBody"></tbody></table>
-    </div>
-    <button class="sbtn" id="addT">+ Aggiungi operatore</button>
+    <h3>Tariffe e abbonamenti</h3>
+    <p>«Riconosce» è il testo cercato nel nome dell'operatore. Per uno stesso operatore puoi inserire più piani (a consumo, abbonamento): l'app sceglie il più conveniente. Costo fisso e canone vengono ripartiti sui kWh della ricarica e sulle ricariche al mese. I valori iniziali sono <b>indicativi</b>: correggili con i tuoi.</p>
+    <label for="spm">Ricariche al mese (per ripartire i canoni)</label>
+    <input type="number" id="spm" min="1" max="60" step="1" inputmode="numeric">
+    <div id="tList" style="margin-top:12px"></div>
+    <button class="sbtn" id="addT">+ Aggiungi piano</button>
     <button class="sbtn" id="resetT">Ripristina valori indicativi</button>
-    <p class="note" style="margin-top:16px">Dati sulle colonnine: © Open Charge Map, licenza CC BY 4.0. Lo stato e i prezzi possono non essere aggiornati: verifica sempre nell'app dell'operatore prima di partire.</p>
+
+    <h3>Dati</h3>
+    <label for="key">Chiave API Open Charge Map</label>
+    <input type="password" id="key" autocomplete="off" placeholder="Vuoto = chiave predefinita">
+    <p class="note">Dati sulle colonnine: © Open Charge Map (CC BY 4.0). Ricerca luoghi: © OpenStreetMap / Nominatim. Percorsi: OSRM. Stato e prezzi possono non essere aggiornati: verifica nell'app dell'operatore prima di partire.</p>
     <button class="pbtn" id="saveSet" style="width:100%">Salva</button>
   </div>
+</dialog>
+
+<dialog id="det">
+  <div class="dh"><h2 id="dT"></h2><button class="xbtn" id="dX" aria-label="Chiudi" autofocus>×</button></div>
+  <div class="db" id="dB"></div>
 </dialog>
 
 <script>
@@ -161,22 +242,19 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem('rv_'+k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
   set(k, v){ try{ localStorage.setItem('rv_'+k, JSON.stringify(v)); }catch{} }
 };
+const API = 'https://api.openchargemap.io/v3';
+const DEFAULT_KEY = 'a3c5de70-514e-4717-a3c8-47dc306c9d11';
+const inFrame = (() => { try { return window.self !== window.top; } catch { return true; } })();
+const FRAME_MSG = 'Dentro la vista artefatto di Claude il browser blocca la posizione e il download dei dati delle colonnine. Apri l\'app installata sul telefono per i dati reali, oppure guarda come funziona con i dati di esempio.';
+const DEMO_BTN = '<button class="pbtn" id="goDemo">Mostra dati di esempio</button>';
 
-// Indicative ad-hoc tariffs (€/kWh). Editable by the user in Settings.
+// Indicative ad-hoc tariffs (€/kWh). Editable in Settings.
 const DEFAULT_TARIFFS = [
-  {m:'Enel X',      ac:0.69, dc:0.79, hpc:0.89},
-  {m:'Ionity',      ac:null, dc:0.69, hpc:0.69},
-  {m:'Tesla',       ac:null, dc:0.65, hpc:0.65},
-  {m:'Plenitude',   ac:0.59, dc:0.79, hpc:0.89},
-  {m:'Be Charge',   ac:0.59, dc:0.79, hpc:0.89},
-  {m:'A2A',         ac:0.59, dc:0.79, hpc:0.89},
-  {m:'Free To X',   ac:null, dc:0.69, hpc:0.69},
-  {m:'Atlante',     ac:null, dc:0.69, hpc:0.69},
-  {m:'Ewiva',       ac:null, dc:0.69, hpc:0.69},
-  {m:'Electra',     ac:null, dc:0.59, hpc:0.59},
-  {m:'Duferco',     ac:0.55, dc:0.75, hpc:0.85},
-  {m:'Hera',        ac:0.59, dc:0.79, hpc:0.79}
-];
+  ['Enel X',0.69,0.79,0.89],['Ionity',null,0.69,0.69],['Tesla',null,0.65,0.65],['Plenitude',0.59,0.79,0.89],
+  ['Be Charge',0.59,0.79,0.89],['A2A',0.59,0.79,0.89],['Free To X',null,0.69,0.69],['Atlante',null,0.69,0.69],
+  ['Ewiva',null,0.69,0.69],['Electra',null,0.59,0.59],['Duferco',0.55,0.75,0.85],['Hera',0.59,0.79,0.79]
+].map(([m,ac,dc,hpc]) => ({m, plan:'A consumo', ac, dc, hpc, fee:0, month:0}));
+const CONNS = ['CCS2','Type 2','CHAdeMO','Schuko','Tesla','Type 1'];
 
 const SPEEDS = [
   {id:'slow',  t:'Lenta',        d:'AC fino a 7,4 kW', test:c => c.cur==='AC' && c.kw<=7.4},
@@ -186,46 +264,114 @@ const SPEEDS = [
 ];
 const speedOf = c => (SPEEDS.find(s => s.test(c)) || SPEEDS[0]);
 
-let S = {
+const S = {
   sort: store.get('sort','dist'),
-  cur: new Set(store.get('cur',[])),
-  speed: new Set(store.get('speed',[])),
-  brand: new Set(store.get('brand',[])),
-  radius: store.get('radius',10),
-  minKw: store.get('minKw',0),
-  onlyOp: store.get('onlyOp',true),
-  onlyPriced: store.get('onlyPriced',false),
+  cur: new Set(store.get('cur',[])), speed: new Set(store.get('speed',[])), brand: new Set(store.get('brand',[])),
+  radius: store.get('radius',10), minKw: store.get('minKw',0), minPts: store.get('minPts',1),
+  onlyOp: store.get('onlyOp',true), onlyPriced: store.get('onlyPriced',false), pub: store.get('pub',true),
+  free: store.get('free',false), h24: store.get('h24',false), favOnly: store.get('favOnly',false)
 };
-const DEFAULT_KEY = 'a3c5de70-514e-4717-a3c8-47dc306c9d11';
+const favs = new Set(store.get('favs',[]));
 let key = store.get('key','') || DEFAULT_KEY;
 let kwh = store.get('kwh',30);
-let tariffs = store.get('tariffs', DEFAULT_TARIFFS);
-let pos = null, stations = [], demo = false;
-const inFrame = (() => { try { return window.self !== window.top; } catch { return true; } })();
-const FRAME_MSG = 'Dentro la vista artefatto di Claude il browser blocca la posizione e il download dei dati delle colonnine. Apri l\'app installata sul telefono per i dati reali, oppure guarda come funziona con i dati di esempio.';
-const DEMO_BTN = '<button class="pbtn" id="goDemo">Mostra dati di esempio</button>';
+let spm = store.get('spm',8);
+let car = Object.assign({on:false, conns:['CCS2','Type 2'], ac:11, dc:100, bat:60, from:20, to:80}, store.get('car',{}));
+let tariffs = store.get('tariffs', DEFAULT_TARIFFS).map(t => Object.assign({plan:'', fee:0, month:0}, t));
+let ref = store.get('ref', null);
+let mode = 'gps', gps = null, origin = null, route = null, stations = [], demo = false, loading = false;
+let compass = false;
 
 function persist(){
-  store.set('sort',S.sort); store.set('cur',[...S.cur]); store.set('speed',[...S.speed]); store.set('brand',[...S.brand]);
-  store.set('radius',S.radius); store.set('minKw',S.minKw); store.set('onlyOp',S.onlyOp); store.set('onlyPriced',S.onlyPriced);
+  for (const k of ['sort','radius','minKw','minPts','onlyOp','onlyPriced','pub','free','h24','favOnly']) store.set(k, S[k]);
+  for (const k of ['cur','speed','brand']) store.set(k, [...S[k]]);
 }
 
-// ---------- Data normalisation ----------
-function curOf(conn){
-  const id = conn.CurrentTypeID ?? conn.CurrentType?.ID;
+// ---------- helpers ----------
+function haversine(a,b,c,d){
+  const R=6371, r=x=>x*Math.PI/180, dl=r(c-a), dn=r(d-b);
+  const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function bearing(a,b,c,d){
+  const r=x=>x*Math.PI/180, y=Math.sin(r(d-b))*Math.cos(r(c));
+  const x=Math.cos(r(a))*Math.sin(r(c))-Math.sin(r(a))*Math.cos(r(c))*Math.cos(r(d-b));
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function decPoly(str){
+  let i=0, la=0, lo=0; const out=[];
+  while (i<str.length){
+    for (const k of [0,1]){
+      let r=0, sh=0, b;
+      do { b=str.charCodeAt(i++)-63; r|=(b&0x1f)<<sh; sh+=5; } while (b>=0x20);
+      const d=(r&1)?~(r>>1):(r>>1); if (k) lo+=d; else la+=d;
+    }
+    out.push([la/1e5, lo/1e5]);
+  }
+  return out;
+}
+function encPoly(pts){
+  const e1 = v => { v = v<0 ? ~(v<<1) : v<<1; let s=''; while (v>=0x20){ s+=String.fromCharCode((0x20|(v&0x1f))+63); v>>=5; } return s+String.fromCharCode(v+63); };
+  let o='', pl=0, pn=0;
+  for (const [la,lo] of pts){ const a=Math.round(la*1e5), b=Math.round(lo*1e5); o+=e1(a-pl)+e1(b-pn); pl=a; pn=b; }
+  return o;
+}
+async function fetchT(url, ms=20000, opts={}){
+  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), ms);
+  try { return await fetch(url, {...opts, signal:ctl.signal}); } finally { clearTimeout(t); }
+}
+const fmtP = v => v.toFixed(2).replace('.',',');
+const fmtE = v => v.toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const fmtKw = v => (v ? (Number.isInteger(v)?v:v.toFixed(1).replace('.',',')) : '?')+' kW';
+const fmtD = d => d<1 ? Math.round(d*1000)+' m' : (d<100 ? d.toFixed(1).replace('.',',') : Math.round(d))+' km';
+const fmtMin = m => m<60 ? `${Math.max(1,Math.round(m))} min` : `${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,'0')} min`;
+const rtf = new Intl.RelativeTimeFormat('it',{numeric:'auto'});
+function ago(iso){
+  if (!iso) return '';
+  const days = (Date.now()-new Date(iso).getTime())/864e5;
+  if (!isFinite(days)) return '';
+  if (days<1) return 'oggi';
+  if (days<31) return rtf.format(-Math.round(days),'day');
+  if (days<365) return rtf.format(-Math.round(days/30.4),'month');
+  return rtf.format(-Math.round(days/365),'year');
+}
+function hue(s){ let h=0; for (const ch of s) h=(h*31+ch.charCodeAt(0))%360; return h; }
+function initials(s){
+  const w = s.replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(Boolean);
+  return ((w[0]||'?')[0] + (w[1]?.[0] || w[0]?.[1] || '')).toUpperCase();
+}
+const energy = () => car.on ? Math.max(1, car.bat*(car.to-car.from)/100) : kwh;
+
+// ---------- reference data (lets us request compact results) ----------
+async function ensureRef(){
+  if (ref && Date.now()-ref.t < 7*864e5) return true;
+  try{
+    const r = await fetchT(`${API}/referencedata/?key=${encodeURIComponent(key)}`, 15000, {headers:{'X-API-Key':key}});
+    if (!r.ok) return !!ref;
+    const d = await r.json();
+    const map = (arr, f) => Object.fromEntries((arr||[]).map(x => [x.ID, f(x)]));
+    ref = { t: Date.now(),
+      conn: map(d.ConnectionTypes, x => x.Title), op: map(d.Operators, x => x.Title),
+      usage: map(d.UsageTypes, x => ({t:x.Title, m:!!x.IsMembershipRequired})),
+      status: map(d.StatusTypes, x => x.IsOperational !== false) };
+    store.set('ref', ref);
+    return true;
+  }catch{ return !!ref; }
+}
+
+// ---------- normalisation ----------
+function curOf(c, title){
+  const id = c.CurrentTypeID ?? c.CurrentType?.ID;
   if (id === 30) return 'DC';
   if (id === 10 || id === 20) return 'AC';
-  const t = (conn.ConnectionType?.Title || '').toLowerCase();
-  if (/ccs|combo|chademo|supercharger|gb\/t dc/.test(t)) return 'DC';
-  if ((conn.PowerKW||0) >= 50) return 'DC';
-  return 'AC';
+  if (/ccs|combo|chademo|supercharger|gb\/t dc/i.test(title)) return 'DC';
+  return (c.PowerKW||0) >= 50 ? 'DC' : 'AC';
 }
 function connName(t){
   t = t || 'Presa';
-  if (/ccs.*type ?2|combo 2/i.test(t)) return 'CCS2';
+  if (/ccs.*(type ?2|combo 2)|combo 2|ccs \(eu/i.test(t)) return 'CCS2';
   if (/chademo/i.test(t)) return 'CHAdeMO';
   if (/type ?2|mennekes/i.test(t)) return 'Type 2';
-  if (/tesla/i.test(t)) return 'Tesla';
+  if (/tesla|nacs/i.test(t)) return 'Tesla';
   if (/schuko|cee 7/i.test(t)) return 'Schuko';
   if (/type ?1|j1772/i.test(t)) return 'Type 1';
   return t.replace(/\s*\(.*\)\s*/,'');
@@ -239,73 +385,129 @@ function parseCost(s){
   while ((m = re.exec(txt))){ const v = parseFloat(m[1].replace(',','.')); if (v>0 && v<3) best = best==null ? v : Math.min(best,v); }
   return best;
 }
-function tariffFor(op, cur, kw){
-  const o = (op||'').toLowerCase();
-  const t = tariffs.find(t => t.m && o.includes(t.m.toLowerCase()));
-  if (!t) return null;
-  const v = cur==='AC' ? t.ac : (kw>=100 ? (t.hpc ?? t.dc) : t.dc);
-  return (v==null || v==='' || isNaN(v)) ? null : +v;
-}
-function haversine(a,b,c,d){
-  const R=6371, r=x=>x*Math.PI/180, dl=r(c-a), dn=r(d-b);
-  const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;
-  return 2*R*Math.asin(Math.sqrt(h));
-}
+const isOp = (obj, id) => obj ? obj.IsOperational !== false : (id!=null && ref ? ref.status[id] !== false : true);
 function normalise(p){
   const a = p.AddressInfo || {};
-  const op = (p.OperatorInfo?.Title || '').replace(/\s*\(.*?\)\s*$/,'').trim() || 'Operatore sconosciuto';
+  const opT = p.OperatorInfo?.Title || ref?.op?.[p.OperatorID] || '';
+  const op = opT.replace(/\s*\(.*?\)\s*$/,'').trim() || 'Operatore sconosciuto';
   const conns = (p.Connections||[]).map(c => {
-    const kw = +c.PowerKW || (c.Amps && c.Voltage ? Math.round(c.Amps*c.Voltage/1000*10)/10 : 0) || 0;
-    const cur = curOf(c);
-    return {cur, kw, name: connName(c.ConnectionType?.Title), qty: c.Quantity||1,
-            ok: c.StatusType ? c.StatusType.IsOperational !== false : true};
-  }).filter(c => c.kw>0 || c.name);
-  const lat = a.Latitude, lon = a.Longitude;
+    const title = c.ConnectionType?.Title || ref?.conn?.[c.ConnectionTypeID] || '';
+    const kw = +c.PowerKW || (c.Amps && c.Voltage ? Math.round(c.Amps*c.Voltage/100)/10 : 0) || 0;
+    return {cur: curOf(c, title), kw, name: connName(title), qty: c.Quantity||1, ok: isOp(c.StatusType, c.StatusTypeID)};
+  });
+  const ut = p.UsageType ? {t:p.UsageType.Title, m:!!p.UsageType.IsMembershipRequired} : (ref?.usage?.[p.UsageTypeID] || null);
+  const comments = [a.AccessComments, p.GeneralComments].filter(Boolean).join(' · ');
   return {
     id: p.ID, name: a.Title || a.AddressLine1 || 'Colonnina', addr: [a.AddressLine1, a.Town].filter(Boolean).join(', '),
-    lat, lon, dist: pos ? haversine(pos.lat,pos.lon,lat,lon) : (a.Distance||0),
-    op, conns, cost: parseCost(p.UsageCost), costTxt: p.UsageCost || '',
-    ok: p.StatusType ? p.StatusType.IsOperational !== false : true,
-    statusTitle: p.StatusType?.Title || '',
-    updated: p.DateLastStatusUpdate || p.DateLastVerified || ''
+    lat: a.Latitude, lon: a.Longitude, op, conns,
+    cost: parseCost(p.UsageCost), costTxt: p.UsageCost || '', comments,
+    usage: ut?.t || '', member: !!ut?.m, priv: /^priv/i.test(ut?.t || ''),
+    h24: /24\s*\/\s*7|24\s*h\b|h\s*24|24\s*ore|sempre apert/i.test(comments),
+    points: p.NumberOfPoints || conns.reduce((s,c) => s+c.qty, 0),
+    ok: isOp(p.StatusType, p.StatusTypeID),
+    updated: p.DateLastStatusUpdate || p.DateLastVerified || p.DateLastConfirmed || ''
   };
 }
-
-// ---------- Fetching ----------
-function locate(){
-  setStatus('Rilevo la tua posizione…');
-  if (!navigator.geolocation){ if (inFrame) { showEmpty('Posizione non disponibile qui', FRAME_MSG, DEMO_BTN); return; } showEmpty('Posizione non disponibile','Questo browser non permette di leggere la posizione.'); return; }
-  navigator.geolocation.getCurrentPosition(
-    g => { pos = {lat:g.coords.latitude, lon:g.coords.longitude, acc:g.coords.accuracy}; demo=false; load(); },
-    e => inFrame ? showEmpty('Posizione non disponibile qui', FRAME_MSG, DEMO_BTN) : showEmpty('Non riesco a leggere la posizione',
-      e.code===1 ? 'Consenti l\'accesso: Impostazioni → Privacy → Localizzazione → Safari (o l\'app), "Mentre usi l\'app".' : 'Riprova tra poco, magari all\'aperto.',
-      '<button class="pbtn" id="retry">Riprova</button>'),
-    {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
+function placeStations(){
+  for (const s of stations){
+    if (mode === 'route' && route){
+      let bi=0, bd=Infinity;
+      route.pts.forEach((q,i) => { const d = haversine(q[0],q[1],s.lat,s.lon); if (d<bd){ bd=d; bi=i; } });
+      s.dist = route.cum[bi]; s.off = bd;
+    } else if (origin){ s.dist = haversine(origin.lat, origin.lon, s.lat, s.lon); s.off = null; }
+    s.brg = gps ? bearing(gps.lat, gps.lon, s.lat, s.lon) : 0;
+  }
 }
-async function load(){
-  if (!key){ showKeyPrompt(); return; }
-  $('#loc').textContent = `Posizione: ${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)} (±${Math.round(pos.acc||0)} m)`;
-  setStatus(`Cerco colonnine entro ${S.radius} km…`);
-  const u = new URL('https://api.openchargemap.io/v3/poi/');
-  Object.entries({output:'json', latitude:pos.lat, longitude:pos.lon, distance:S.radius, distanceunit:'KM',
-    maxresults:500, compact:'false', verbose:'false', includecomments:'false', key}).forEach(([k,v]) => u.searchParams.set(k,v));
-  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 20000);
+
+// ---------- location ----------
+function getGps(){
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej({code:2});
+    navigator.geolocation.getCurrentPosition(
+      g => res({lat:g.coords.latitude, lon:g.coords.longitude, acc:g.coords.accuracy}), rej,
+      {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
+  });
+}
+async function locate(force){
+  setStatus('Rilevo la tua posizione…');
+  try { gps = await getGps(); }
+  catch(e){
+    if (inFrame) return showEmpty('Posizione non disponibile qui', FRAME_MSG, DEMO_BTN);
+    return showEmpty('Non riesco a leggere la posizione',
+      e.code===1 ? 'Consenti l\'accesso: Impostazioni → Privacy → Localizzazione → Safari (o l\'app), "Mentre usi l\'app".' : 'Riprova tra poco, magari all\'aperto.',
+      '<button class="pbtn" id="retry">Riprova</button>');
+  }
+  if (mode === 'gps'){ origin = {...gps, label:'La tua posizione'}; load(force); }
+  else if (mode === 'route' && route) load(force);
+  else if (stations.length){ placeStations(); render(); }
+}
+async function geocode(q){
+  const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=it&q=${encodeURIComponent(q)}`;
+  const r = await fetchT(u, 12000);
+  if (!r.ok) throw new Error('geo');
+  return (await r.json()).map(x => ({lat:+x.lat, lon:+x.lon, label:x.display_name}));
+}
+async function planRoute(dest){
+  if (!gps){ try { gps = await getGps(); } catch { throw new Error('nogps'); } }
+  const r = await fetchT(`https://router.project-osrm.org/route/v1/driving/${gps.lon},${gps.lat};${dest.lon},${dest.lat}?overview=full&geometries=polyline`, 20000);
+  if (!r.ok) throw new Error('route');
+  const d = await r.json(); const rt = d.routes?.[0];
+  if (!rt) throw new Error('route');
+  const all = decPoly(rt.geometry);
+  const step = Math.max(1, Math.ceil(all.length/150));
+  const pts = all.filter((_,i) => i%step===0); if (pts.at(-1) !== all.at(-1)) pts.push(all.at(-1));
+  const cum = [0]; for (let i=1;i<pts.length;i++) cum.push(cum[i-1]+haversine(...pts[i-1], ...pts[i]));
+  route = {id: `${dest.lat.toFixed(4)},${dest.lon.toFixed(4)}`, pts, cum, km: rt.distance/1000, min: rt.duration/60, dest};
+}
+
+// ---------- loading ----------
+function cacheKey(){
+  if (mode === 'route') return `r:${route.id}:${Math.min(S.radius,10)}`;
+  return `${mode}:${S.radius}`;
+}
+async function load(force){
+  if (loading) return;
+  if (mode === 'route' && !route) return;
+  if (mode !== 'route' && !origin) return;
+  demo = false;
+  updateLoc();
+  const c = store.get('cache', null);
+  if (!force && c && c.k === cacheKey() && Date.now()-c.t < 5*60e3 &&
+      (mode === 'route' || haversine(c.lat, c.lon, origin.lat, origin.lon) < 1.5)){
+    stations = c.st; afterLoad(); return;
+  }
+  loading = true; skeleton();
+  setStatus(mode==='route' ? `Cerco colonnine entro ${Math.min(S.radius,10)} km dal percorso…` : `Cerco colonnine entro ${S.radius} km…`);
   try{
-    const r = await fetch(u, {signal:ctl.signal, headers:{'X-API-Key':key}});
+    const hasRef = await ensureRef();
+    const u = new URL(API+'/poi/');
+    const q = {output:'json', maxresults:500, compact: hasRef?'true':'false', verbose:'false', distanceunit:'KM', key};
+    if (mode === 'route'){ q.polyline = encPoly(route.pts); q.distance = Math.min(S.radius,10); }
+    else { q.latitude = origin.lat; q.longitude = origin.lon; q.distance = S.radius; }
+    Object.entries(q).forEach(([k,v]) => u.searchParams.set(k,v));
+    const r = await fetchT(u, 25000, {headers:{'X-API-Key':key}});
     if (r.status===401 || r.status===403){ showEmpty('Chiave API non valida','Controlla la chiave Open Charge Map nelle impostazioni.','<button class="pbtn" id="goSet">Apri impostazioni</button>'); return; }
     if (!r.ok) throw new Error('HTTP '+r.status);
-    const data = await r.json();
-    stations = data.map(normalise).filter(s => s.lat!=null);
-    buildBrandChips(); render();
+    stations = (await r.json()).map(normalise).filter(s => s.lat!=null);
+    store.set('cache', {k:cacheKey(), t:Date.now(), lat:origin?.lat, lon:origin?.lon, st:stations});
+    afterLoad();
   }catch(err){
-    if (inFrame) { showEmpty('Dati non disponibili qui', FRAME_MSG, DEMO_BTN); return; }
+    if (inFrame) return showEmpty('Dati non disponibili qui', FRAME_MSG, DEMO_BTN);
     showEmpty('Impossibile scaricare i dati', err.name==='AbortError' ? 'Il server non ha risposto in tempo.' : 'Controlla la connessione e riprova.', '<button class="pbtn" id="retry">Riprova</button>');
-  }finally{ clearTimeout(t); }
+  }finally{ loading = false; }
 }
+function afterLoad(){ placeStations(); buildBrandChips(); render(); }
+function updateLoc(){
+  let t = 'Posizione non ancora rilevata';
+  if (demo) t = 'Dati di esempio, non reali';
+  else if (mode === 'route' && route) t = `Verso ${route.dest.label.split(',')[0]} · ${fmtD(route.km)} · ${fmtMin(route.min)}`;
+  else if (origin) t = origin.label === 'La tua posizione' ? `La tua posizione (±${Math.round(origin.acc||0)} m)` : origin.label;
+  $('#loc').textContent = t;
+}
+
 function loadDemo(){
-  demo = true;
-  pos = pos || {lat:45.4642, lon:9.19, acc:0};
-  $('#loc').textContent = 'Dati di esempio, non reali';
+  demo = true; mode = 'gps'; syncMode();
+  gps = gps || {lat:45.4642, lon:9.19, acc:0}; origin = {...gps, label:'Esempio'};
   const ops = ['Enel X Way','Ionity','Tesla','Plenitude On The Road','A2A Energy Solutions','Free To X','Atlante','Ewiva','Comune di Milano','Duferco Energia'];
   const kinds = [[{CurrentTypeID:20,PowerKW:22,ConnectionType:{Title:'Type 2 (Socket Only)'},Quantity:2}],
     [{CurrentTypeID:30,PowerKW:350,ConnectionType:{Title:'CCS (Type 2)'},Quantity:4}],
@@ -318,17 +520,40 @@ function loadDemo(){
     [{CurrentTypeID:10,PowerKW:3.7,ConnectionType:{Title:'CEE 7/4 - Schuko'}}],
     [{CurrentTypeID:20,PowerKW:11,ConnectionType:{Title:'Type 2 (Socket Only)'}}]];
   const streets = ['Via Torino','Corso Buenos Aires','Viale Monza','Piazza Napoli','Via Novara','Viale Fulvio Testi','Via Lorenteggio','Viale Certosa','Via Padova','Corso Lodi','Via Ripamonti','Viale Zara'];
-  const raw = Array.from({length:24}, (_,i) => ({
-    ID:i+1, AddressInfo:{Title:`${streets[i%12]} ${10+i*7}`, AddressLine1:`${streets[i%12]} ${10+i*7}`, Town:'Milano',
-      Latitude:pos.lat+Math.sin(i*1.7)*0.06*((i%5+1)/5), Longitude:pos.lon+Math.cos(i*2.3)*0.08*((i%4+1)/4)},
+  stations = Array.from({length:24}, (_,i) => normalise({
+    ID:-(i+1), AddressInfo:{Title:`${streets[i%12]} ${10+i*7}`, AddressLine1:`${streets[i%12]} ${10+i*7}`, Town:'Milano',
+      Latitude:origin.lat+Math.sin(i*1.7)*0.06*((i%5+1)/5), Longitude:origin.lon+Math.cos(i*2.3)*0.08*((i%4+1)/4),
+      AccessComments: i%3===0 ? 'Accessibile 24/7' : ''},
     OperatorInfo:{Title:ops[i%10]}, Connections:kinds[(i*3)%10],
-    UsageCost: i%10===8 ? '0,45 €/kWh' : '', StatusType:{IsOperational: i!==13}
+    UsageType: {Title: i%7===3 ? 'Public - Membership Required' : 'Public', IsMembershipRequired: i%7===3},
+    UsageCost: i%10===8 ? '0,45 €/kWh' : '', StatusType:{IsOperational: i!==13},
+    DateLastStatusUpdate: new Date(Date.now()-(i*17%400)*864e5).toISOString()
   }));
-  stations = raw.map(normalise); buildBrandChips(); render();
+  updateLoc(); afterLoad();
 }
 
-// ---------- Filtering & rendering ----------
+// ---------- pricing ----------
+function priceFor(op, c){
+  const o = op.toLowerCase(), E = energy();
+  let best = null;
+  for (const t of tariffs){
+    if (!t.m || !o.includes(t.m.toLowerCase())) continue;
+    const v = c.cur==='AC' ? t.ac : (c.kw>=100 ? (t.hpc ?? t.dc) : t.dc);
+    if (v==null || v==='' || isNaN(v)) continue;
+    const eff = +v + ((+t.fee||0) + (+t.month||0)/Math.max(1,spm)) / E;
+    if (!best || eff < best.p) best = {p:eff, base:+v, plan:t.plan, extra: eff - v > 0.005};
+  }
+  return best;
+}
+const effKw = c => car.on ? Math.min(c.kw || 0, c.cur==='AC' ? car.ac : car.dc) : c.kw;
+function chargeMin(c){
+  const kw = effKw(c); if (!kw) return null;
+  return energy() / (kw * (c.cur==='DC' ? 0.72 : 0.9)) * 60;
+}
+
+// ---------- filtering & rendering ----------
 function connPasses(c){
+  if (car.on && (!car.conns.includes(c.name) || (c.cur==='DC' && !car.dc))) return false;
   if (S.cur.size && !S.cur.has(c.cur)) return false;
   if (S.speed.size && !S.speed.has(speedOf(c).id)) return false;
   if (c.kw < S.minKw) return false;
@@ -340,74 +565,132 @@ function evaluate(s){
   if (!cs.length) return null;
   let best = null;
   for (const c of cs){
-    let p = tariffFor(s.op, c.cur, c.kw), src = 'tariffa';
-    if (p==null && s.cost!=null){ p = s.cost; src = 'ocm'; }
-    if (p!=null && (!best || p<best.p || (p===best.p && c.kw>best.c.kw))) best = {p, src, c};
+    let pr = priceFor(s.op, c);
+    if (!pr && s.cost!=null) pr = {p:s.cost, base:s.cost, plan:'', src:'ocm'};
+    if (pr && (!best || pr.p < best.pr.p - 1e-9 || (Math.abs(pr.p-best.pr.p)<1e-9 && effKw(c) > effKw(best.c)))) best = {pr, c};
   }
-  const maxC = cs.reduce((a,c) => c.kw>a.kw ? c : a, cs[0]);
-  return {cs, price: best?.p ?? null, src: best?.src, pc: best?.c || maxC, maxC};
+  const fastest = cs.reduce((a,c) => effKw(c) > effKw(a) ? c : a, cs[0]);
+  return {cs, price: best?.pr.p ?? null, pr: best?.pr, pc: best?.c || fastest};
 }
-function render(){
-  const list = $('#list');
-  if (!stations.length){ showEmpty('Nessuna colonnina trovata', `Nessun risultato entro ${S.radius} km. Prova ad aumentare il raggio nei filtri.`); return; }
-  let rows = stations
-    .filter(s => !S.onlyOp || s.ok)
-    .filter(s => !S.brand.size || S.brand.has(s.op))
-    .map(s => ({s, e: evaluate(s)}))
+function stationPasses(s){
+  if (S.onlyOp && !s.ok) return false;
+  if (S.pub && s.priv) return false;
+  if (S.free && s.member) return false;
+  if (S.h24 && !s.h24) return false;
+  if (S.favOnly && !favs.has(s.id)) return false;
+  if (s.points < S.minPts) return false;
+  if (S.brand.size && !S.brand.has(s.op)) return false;
+  return true;
+}
+function rowsNow(){
+  const rows = stations.filter(stationPasses).map(s => ({s, e: evaluate(s)}))
     .filter(r => r.e && (!S.onlyPriced || r.e.price!=null));
   const byDist = (a,b) => a.s.dist-b.s.dist;
-  rows.sort(S.sort==='price'
-    ? (a,b) => (a.e.price??99)-(b.e.price??99) || byDist(a,b)
-    : byDist);
-  const priced = rows.filter(r => r.e.price!=null).map(r => r.e.price);
-  const minP = priced.length ? Math.min(...priced) : null;
-  setStatus(`${rows.length} di ${stations.length} colonnine${demo?' (esempio)':''}${minP!=null?` · la più economica a ${fmtP(minP)} €/kWh`:''}`);
+  rows.sort(S.sort==='price' ? (a,b) => (a.e.price??99)-(b.e.price??99) || byDist(a,b) : byDist);
+  return rows;
+}
+const arrow = b => `<svg class="arr" style="--b:${(b||0).toFixed(0)}deg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 20 12 16 5 20z" fill="currentColor"/></svg>`;
+function render(){
+  const list = $('#list');
+  if (!stations.length){ showEmpty('Nessuna colonnina trovata', mode==='route' ? 'Nessun risultato lungo il percorso. Prova ad aumentare la distanza nei filtri.' : `Nessun risultato entro ${S.radius} km. Prova ad aumentare il raggio nei filtri.`); return; }
+  const rows = rowsNow();
+  const priced = rows.filter(r => r.e.price!=null).map(r => r.e.price).sort((a,b)=>a-b);
+  const minP = priced[0] ?? null, q1 = priced[Math.floor(priced.length/3)], q2 = priced[Math.floor(priced.length*2/3)];
+  const band = p => priced.length < 3 || p <= q1 ? 'lo' : p <= q2 ? 'mid' : 'hi';
+  const E = energy();
+  setStatus(`${rows.length} di ${stations.length} colonnine${demo?' (esempio)':''}${minP!=null?` · la più economica a ${fmtP(minP)} €/kWh`:''}${car.on?' · filtrate per la tua auto':''}`);
   if (!rows.length){ list.innerHTML = `<div class="empty"><div class="big">Nessun risultato con questi filtri</div>Allarga i filtri o il raggio.<br><button class="sbtn" id="resetF2">Azzera filtri</button></div>`; return; }
   list.innerHTML = rows.slice(0,200).map(({s,e}) => {
     const cheapest = minP!=null && e.price===minP;
     const kinds = [...new Map(e.cs.map(c => [c.cur+c.kw+c.name, c])).values()].sort((a,b)=>b.kw-a.kw).slice(0,4);
     const maps = `https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`;
+    const t = chargeMin(e.pc);
     const price = e.price!=null
-      ? `<div class="v">${fmtP(e.price)} €</div><div class="u">per kWh · ${esc(e.pc.cur)} ${fmtKw(e.pc.kw)}</div><div class="src">${e.src==='ocm'?'prezzo pubblicato':'tua tariffa'}</div>`
+      ? `<div class="v ${band(e.price)}"><i></i>${fmtP(e.price)} €</div><div class="u">per kWh · ${esc(e.pc.cur)} ${fmtKw(e.pc.kw)}</div>`
       : `<div class="na">Prezzo<br>n.d.</div>`;
-    return `<article class="card${cheapest?' best':''}">
-      <div class="nm">${esc(s.name)}</div>
+    const where = mode==='route' && s.off!=null ? `km ${Math.round(s.dist)} · ${fmtD(s.off)} dal tragitto` : fmtD(s.dist);
+    const fr = ago(s.updated);
+    return `<article class="card${cheapest?' best':''}" data-id="${esc(s.id)}">
+      <div class="badge" style="background:hsl(${hue(s.op)} 62% 42%)" aria-hidden="true">${esc(initials(s.op))}</div>
+      <div class="nm"><span>${esc(s.name)}</span><button class="star" data-fav="${esc(s.id)}" aria-pressed="${favs.has(s.id)}" aria-label="Preferito">${favs.has(s.id)?'★':'☆'}</button></div>
       <div class="pr">${price}</div>
       <div class="op">${esc(s.op)}${s.addr && s.addr!==s.name ? ' · '+esc(s.addr) : ''}</div>
       <div class="tags">
         ${cheapest?'<span class="tag cheap">Più economica</span>':''}
         ${kinds.map(c => `<span class="tag ${c.cur}">${c.cur} · ${esc(speedOf(c).t)} · ${fmtKw(c.kw)} · ${esc(c.name)}${c.qty>1?' ×'+c.qty:''}</span>`).join('')}
+        ${s.member?'<span class="tag">Tessera richiesta</span>':''}
+        ${s.h24?'<span class="tag">24 ore</span>':''}
         ${!s.ok?'<span class="tag off">Fuori servizio</span>':''}
       </div>
-      <div class="ft"><span>${fmtD(s.dist)}${e.price!=null?` · <span class="cost">${kwh} kWh ≈ ${fmtE(e.price*kwh)}</span>`:''}</span>
+      <div class="ft"><span>${gps ? arrow(s.brg) : ''}${where}${e.price!=null?` · <b>${fmtE(e.price*E)}</b>`:''}${t?` · ~${fmtMin(t)}`:''}</span>
         <a href="${esc(maps)}" target="_blank" rel="noopener">Indicazioni →</a></div>
+      ${(() => { const bits = [fr && `Stato aggiornato ${esc(fr)}`, e.pr?.plan && `piano «${esc(e.pr.plan)}»`, e.pr?.src==='ocm' && 'prezzo pubblicato'].filter(Boolean);
+        return bits.length ? `<div class="fresh">${bits.join(' · ')}</div>` : ''; })()}
     </article>`;
   }).join('') + (rows.length>200?`<p class="note" style="text-align:center">Mostrate le prime 200. Riduci il raggio o aggiungi filtri.</p>`:'');
 }
-const fmtP = v => v.toFixed(2).replace('.',',');
-const fmtE = v => v.toLocaleString('it-IT',{style:'currency',currency:'EUR'});
-const fmtKw = v => (v ? (Number.isInteger(v)?v:v.toFixed(1).replace('.',',')) : '?')+' kW';
-const fmtD = d => d<1 ? Math.round(d*1000)+' m' : d.toFixed(1).replace('.',',')+' km';
 
 function setStatus(t){ $('#status').textContent = t; }
 function showEmpty(title, text, extra=''){
-  setStatus('');
+  loading = false; setStatus('');
   $('#list').innerHTML = `<div class="empty"><div class="big">${esc(title)}</div>${esc(text)}<br>${extra}</div>`;
 }
-function showKeyPrompt(){
-  setStatus('');
-  $('#list').innerHTML = `<div class="empty"><div class="big">Manca la chiave Open Charge Map</div>
-    Serve una chiave gratuita per scaricare le colonnine reali. La inserisci una volta sola.<br>
-    <button class="pbtn" id="goSet">Inserisci chiave</button><br><button class="sbtn" id="goDemo">Prova con dati di esempio</button></div>`;
+function skeleton(){
+  $('#list').innerHTML = Array.from({length:4}, () => '<div class="sk"><div style="width:60%"></div><div style="width:40%"></div><div style="width:80%"></div></div>').join('');
 }
 
-// ---------- Filter UI ----------
+// ---------- detail ----------
+async function openDetail(id){
+  const s = stations.find(x => String(x.id) === String(id)); if (!s) return;
+  const E = energy();
+  $('#dT').textContent = s.name;
+  const conns = s.conns.slice().sort((a,b)=>b.kw-a.kw).map(c => {
+    const pr = priceFor(s.op, c) || (s.cost!=null ? {p:s.cost, plan:'prezzo pubblicato'} : null);
+    const t = chargeMin(c);
+    return `<li><b>${c.cur} · ${fmtKw(c.kw)} · ${esc(c.name)}${c.qty>1?' ×'+c.qty:''}</b>${!c.ok?' <b class="ko">fuori servizio</b>':''}
+      <small>${esc(speedOf(c).t)}${pr?` · ${fmtP(pr.p)} €/kWh${pr.plan?' ('+esc(pr.plan)+')':''} · ${E.toFixed(0)} kWh ≈ ${fmtE(pr.p*E)}`:' · prezzo n.d.'}${t?` · ~${fmtMin(t)}`:''}${car.on && !connPasses({...c, ok:true}) ? ' · non compatibile con la tua auto' : ''}</small></li>`;
+  }).join('');
+  const fav = favs.has(s.id);
+  $('#dB').innerHTML = `
+    <dl class="kv">
+      <dt>Operatore</dt><dd>${esc(s.op)}</dd>
+      <dt>Indirizzo</dt><dd>${esc(s.addr || '—')}</dd>
+      <dt>Distanza</dt><dd>${esc(mode==='route' && s.off!=null ? `km ${Math.round(s.dist)} del percorso, ${fmtD(s.off)} dal tragitto` : fmtD(s.dist))}</dd>
+      <dt>Accesso</dt><dd>${esc(s.usage || 'non indicato')}</dd>
+      <dt>Stato</dt><dd>${s.ok ? 'Operativa' : 'Segnalata fuori servizio'}${s.updated ? ' · aggiornato '+esc(ago(s.updated)) : ''}</dd>
+      ${s.costTxt ? `<dt>Prezzo pubblicato</dt><dd>${esc(s.costTxt)}</dd>` : ''}
+      ${s.comments ? `<dt>Note</dt><dd>${esc(s.comments)}</dd>` : ''}
+    </dl>
+    <h3>Prese</h3><ul class="cl">${conns}</ul>
+    <div class="acts">
+      <a class="pbtn" href="https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d" target="_blank" rel="noopener">Indicazioni</a>
+      <button class="sbtn" data-fav="${esc(s.id)}" aria-pressed="${fav}">${fav ? '★ Nei preferiti' : '☆ Aggiungi ai preferiti'}</button>
+    </div>
+    <h3>Segnalazioni degli utenti</h3><div id="dCom" class="note">${demo || s.id<0 ? 'Non disponibili per i dati di esempio.' : 'Caricamento…'}</div>
+    ${s.id>0 ? `<p class="note"><a href="https://map.openchargemap.io/?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Apri su Open Charge Map</a> per segnalare un problema o aggiungere una foto.</p>` : ''}`;
+  $('#det').showModal(); $('#det .db').scrollTop = 0;
+  if (demo || s.id < 0) return;
+  try{
+    const r = await fetchT(`${API}/poi/?chargepointid=${encodeURIComponent(s.id)}&includecomments=true&compact=false&verbose=false&key=${encodeURIComponent(key)}`, 15000, {headers:{'X-API-Key':key}});
+    const d = r.ok ? await r.json() : [];
+    const cm = (d[0]?.UserComments || []).sort((a,b) => new Date(b.DateCreated)-new Date(a.DateCreated)).slice(0,6);
+    $('#dCom').outerHTML = cm.length ? `<ul class="cl">${cm.map(c => {
+      const st = c.CheckinStatusType;
+      return `<li>${st ? `<b class="${st.IsPositive===false?'ko':'ok'}">${esc(st.Title)}</b> ` : ''}${esc(c.Comment || '')}<small>${esc(c.UserName || 'Utente')} · ${esc(ago(c.DateCreated))}</small></li>`;
+    }).join('')}</ul>` : '<div class="note">Nessuna segnalazione.</div>';
+  }catch{ const el = $('#dCom'); if (el) el.textContent = 'Segnalazioni non disponibili al momento.'; }
+}
+
+// ---------- filter UI ----------
 function chip(group, val, label, sub){
-  return `<button class="chip" data-g="${group}" data-v="${esc(val)}" aria-pressed="${S[group].has(val)}">${esc(label)}${sub?`<small>${esc(sub)}</small>`:''}</button>`;
+  const on = group==='favOnly' ? S.favOnly : S[group].has(val);
+  return `<button class="chip" data-g="${group}" data-v="${esc(val)}" aria-pressed="${on}">${esc(label)}${sub?`<small>${esc(sub)}</small>`:''}</button>`;
 }
 function buildStaticChips(){
   $('#fCur').innerHTML = chip('cur','AC','AC · corrente alternata') + chip('cur','DC','DC · corrente continua');
   $('#fSpeed').innerHTML = SPEEDS.map(s => chip('speed', s.id, s.t, s.d)).join('');
+  $('#quick').innerHTML = chip('cur','AC','AC') + chip('cur','DC','DC') + SPEEDS.map(s => chip('speed', s.id, s.t)).join('') + chip('favOnly','1','★ Preferiti');
+  $('#carConn').innerHTML = CONNS.map(c => `<button class="chip" data-car="${esc(c)}" aria-pressed="${car.conns.includes(c)}">${esc(c)}</button>`).join('');
 }
 function buildBrandChips(){
   const counts = new Map();
@@ -416,76 +699,196 @@ function buildBrandChips(){
   const ops = [...counts].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
   $('#fBrand').innerHTML = ops.length ? ops.map(([o,n]) => chip('brand', o, o, String(n))).join('') : '<span class="note">Gli operatori compaiono dopo la ricerca.</span>';
 }
-function updateFilterCount(){
-  const n = S.cur.size + S.speed.size + S.brand.size + (S.minKw>0) + (S.onlyPriced?1:0);
-  $('#fCount').hidden = !n; $('#fCount').textContent = n;
-}
 function syncControls(){
   $('#sDist').setAttribute('aria-pressed', S.sort==='dist');
   $('#sPrice').setAttribute('aria-pressed', S.sort==='price');
-  $('#radius').value = S.radius; $('#minKw').value = S.minKw;
-  $('#onlyOp').checked = S.onlyOp; $('#onlyPriced').checked = S.onlyPriced;
-  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', S[c.dataset.g].has(c.dataset.v)));
-  updateFilterCount();
+  $('#sDist').textContent = mode==='route' ? 'Sul percorso' : 'Più vicine';
+  $('#radL').textContent = mode==='route' ? 'Distanza dal percorso' : 'Raggio di ricerca';
+  $('#radius').value = S.radius; $('#minKw').value = S.minKw; $('#minPts').value = S.minPts;
+  for (const k of ['onlyOp','onlyPriced','pub','free','h24','favOnly']) $('#'+k).checked = S[k];
+  document.querySelectorAll('.chip[data-g]').forEach(c => c.setAttribute('aria-pressed', c.dataset.g==='favOnly' ? S.favOnly : S[c.dataset.g].has(c.dataset.v)));
+  const n = S.cur.size + S.speed.size + S.brand.size + (S.minKw>0) + (S.minPts>1) + S.onlyPriced + S.free + S.h24 + S.favOnly;
+  $('#fCount').hidden = !n; $('#fCount').textContent = n;
 }
 function changed(){ persist(); syncControls(); if (stations.length) render(); }
+function resetFilters(){
+  S.cur.clear(); S.speed.clear(); S.brand.clear();
+  Object.assign(S, {minKw:0, minPts:1, onlyPriced:false, onlyOp:true, pub:true, free:false, h24:false, favOnly:false});
+  changed();
+}
 
-// ---------- Settings ----------
+// ---------- modes ----------
+function syncMode(){
+  for (const [id,m] of [['#mGps','gps'],['#mPlace','place'],['#mRoute','route']]) $(id).setAttribute('aria-pressed', mode===m);
+  $('#where').hidden = mode==='gps';
+  $('#wQ').placeholder = mode==='route' ? 'Destinazione (città, indirizzo…)' : 'Città, indirizzo o luogo';
+  $('#wQ').setAttribute('aria-label', $('#wQ').placeholder);
+  $('#rinfo').textContent = mode==='route' && route ? `Percorso di ${fmtD(route.km)}, circa ${fmtMin(route.min)} di guida. Distanza dal tragitto: fino a ${Math.min(S.radius,10)} km (cambiala nei filtri).` : '';
+  syncControls();
+}
+function setMode(m){
+  mode = m; $('#wSug').innerHTML = ''; syncMode();
+  if (m === 'gps'){ origin = gps ? {...gps, label:'La tua posizione'} : null; origin ? load() : locate(); }
+  else if (m === 'route' && route) load();
+  else if (m === 'place' && origin && origin.label !== 'La tua posizione') load();
+  else { stations = []; $('#list').innerHTML = ''; setStatus(m==='route' ? 'Scegli la destinazione: cercherò le colonnine lungo il tragitto dalla tua posizione.' : 'Cerca un luogo per vedere le colonnine intorno.'); updateLoc(); $('#wQ').focus(); }
+}
+let sugg = [];
+$('#wForm').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#wQ').value.trim(); if (!q) return;
+  $('#wSug').innerHTML = '<li class="note">Cerco…</li>';
+  try{
+    sugg = await geocode(q);
+    $('#wSug').innerHTML = sugg.length ? sugg.map((x,i) => `<li><button data-sug="${i}">${esc(x.label)}</button></li>`).join('') : '<li class="note">Nessun luogo trovato.</li>';
+  }catch{ $('#wSug').innerHTML = `<li class="note">${inFrame ? 'La ricerca luoghi non è disponibile nella vista artefatto.' : 'Ricerca non riuscita, riprova.'}</li>`; }
+};
+async function pickPlace(i){
+  const p = sugg[i]; if (!p) return;
+  $('#wSug').innerHTML = ''; $('#wQ').value = p.label.split(',')[0];
+  if (mode === 'place'){ origin = p; load(); return; }
+  setStatus('Calcolo il percorso…'); skeleton();
+  try{ await planRoute(p); syncMode(); load(); }
+  catch(err){ showEmpty('Percorso non disponibile', err.message==='nogps' ? 'Serve la tua posizione come punto di partenza.' : 'Non sono riuscito a calcolare il percorso. Riprova tra poco.'); }
+}
+
+// ---------- settings ----------
 function renderTariffs(){
-  $('#tBody').innerHTML = tariffs.map((t,i) => `<tr>
-    <td><input type="text" data-i="${i}" data-k="m" value="${esc(t.m)}" aria-label="Nome operatore"></td>
-    ${['ac','dc','hpc'].map(k => `<td><input type="number" step="0.01" min="0" inputmode="decimal" data-i="${i}" data-k="${k}" value="${t[k]??''}" aria-label="${k.toUpperCase()} €/kWh"></td>`).join('')}
-    <td><button class="x" data-del="${i}" aria-label="Rimuovi">×</button></td></tr>`).join('');
+  $('#tList').innerHTML = tariffs.map((t,i) => `<div class="trf">
+    <div class="row2">
+      <div><small>Riconosce</small><input type="text" data-i="${i}" data-k="m" value="${esc(t.m)}" aria-label="Nome operatore"></div>
+      <div><small>Piano</small><input type="text" data-i="${i}" data-k="plan" value="${esc(t.plan)}" aria-label="Nome piano"></div>
+    </div>
+    <div class="row3">${[['ac','AC €/kWh'],['dc','DC <100 €/kWh'],['hpc','DC ≥100 €/kWh']].map(([k,l]) =>
+      `<div><small>${l}</small><input type="number" step="0.01" min="0" inputmode="decimal" data-i="${i}" data-k="${k}" value="${t[k]??''}" aria-label="${l}"></div>`).join('')}</div>
+    <div class="row2">
+      <div><small>Costo fisso €/ricarica</small><input type="number" step="0.01" min="0" inputmode="decimal" data-i="${i}" data-k="fee" value="${t.fee||''}" aria-label="Costo fisso per ricarica"></div>
+      <div><small>Canone €/mese</small><input type="number" step="0.01" min="0" inputmode="decimal" data-i="${i}" data-k="month" value="${t.month||''}" aria-label="Canone mensile"></div>
+    </div>
+    <button class="x" data-del="${i}">Rimuovi</button></div>`).join('');
 }
 function readTariffs(){
-  document.querySelectorAll('#tBody input').forEach(inp => {
+  document.querySelectorAll('#tList input').forEach(inp => {
     const t = tariffs[+inp.dataset.i], k = inp.dataset.k;
-    if (k==='m') t.m = inp.value.trim();
-    else t[k] = inp.value==='' ? null : parseFloat(inp.value.replace(',','.'));
+    if (k==='m' || k==='plan') t[k] = inp.value.trim();
+    else t[k] = inp.value==='' ? (k==='fee'||k==='month' ? 0 : null) : parseFloat(inp.value.replace(',','.'));
   });
 }
-function openSettings(){ $('#key').value = key; $('#kwh').value = kwh; renderTariffs(); $('#dlg').showModal(); $('.db').scrollTop = 0; }
+let carDraft = [];
+function openSettings(){
+  $('#key').value = key === DEFAULT_KEY ? '' : key; $('#kwh').value = kwh; $('#spm').value = spm;
+  $('#carOn').checked = car.on; $('#carAc').value = car.ac; $('#carDc').value = car.dc; $('#carBat').value = car.bat;
+  $('#carFrom').value = car.from; $('#carTo').value = car.to;
+  carDraft = [...car.conns];
+  document.querySelectorAll('[data-car]').forEach(b => b.setAttribute('aria-pressed', carDraft.includes(b.dataset.car)));
+  renderTariffs(); $('#dlg').showModal(); $('#dlg .db').scrollTop = 0;
+}
+$('#saveSet').onclick = () => {
+  readTariffs(); tariffs = tariffs.filter(t => t.m);
+  const num = (id, d, lo, hi) => { const v = parseFloat($(id).value); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  const newKey = $('#key').value.trim() || DEFAULT_KEY, keyChanged = newKey !== key;
+  key = newKey; kwh = num('#kwh', 30, 1, 150); spm = num('#spm', 8, 1, 60);
+  car = {on: $('#carOn').checked, conns: carDraft, ac: num('#carAc', 11, 1, 43), dc: num('#carDc', 100, 0, 400),
+         bat: num('#carBat', 60, 10, 200), from: num('#carFrom', 20, 0, 99), to: num('#carTo', 80, 1, 100)};
+  if (car.to <= car.from) car.to = Math.min(100, car.from + 10);
+  store.set('key',key); store.set('kwh',kwh); store.set('spm',spm); store.set('car',car); store.set('tariffs',tariffs);
+  $('#dlg').close();
+  if (keyChanged){ ref = null; store.set('ref', null); load(true); }
+  else if (stations.length) render();
+};
 
-// ---------- Events ----------
+// ---------- compass ----------
+function onOri(e){
+  const h = e.webkitCompassHeading ?? (e.absolute && e.alpha!=null ? 360-e.alpha : null);
+  if (h!=null) document.documentElement.style.setProperty('--hd', h.toFixed(0)+'deg');
+}
+$('#cmpBtn').onclick = async () => {
+  if (compass){
+    compass = false; removeEventListener('deviceorientation', onOri); removeEventListener('deviceorientationabsolute', onOri);
+    document.documentElement.classList.remove('cmp'); $('#cmpBtn').setAttribute('aria-pressed','false'); return;
+  }
+  try{
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission){
+      if (await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
+    }
+    addEventListener('deviceorientation', onOri); addEventListener('deviceorientationabsolute', onOri);
+    compass = true; document.documentElement.classList.add('cmp'); $('#cmpBtn').setAttribute('aria-pressed','true');
+    setStatus('Bussola attiva: le frecce indicano la direzione di ogni colonnina.');
+  }catch{ setStatus('Bussola non disponibile: consenti l\'accesso al movimento e all\'orientamento.'); }
+};
+
+// ---------- pull to refresh ----------
+{
+  let y0 = null, go = false; const ptr = $('#ptr');
+  addEventListener('touchstart', e => { y0 = (scrollY <= 0 && !document.querySelector('dialog[open]')) ? e.touches[0].clientY : null; }, {passive:true});
+  addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    const d = e.touches[0].clientY - y0;
+    ptr.style.height = Math.max(0, Math.min(d-20, 40)) + 'px';
+    go = d > 90; ptr.textContent = go ? 'Rilascia per aggiornare' : 'Trascina per aggiornare';
+  }, {passive:true});
+  addEventListener('touchend', () => { ptr.style.height = '0'; if (go) refresh(); y0 = null; go = false; });
+}
+function refresh(){ if (demo) return loadDemo(); mode==='gps' ? locate(true) : load(true); }
+
+// ---------- events ----------
+function toggleFav(id){
+  const k = isNaN(+id) ? id : +id;
+  favs.has(k) ? favs.delete(k) : favs.add(k); store.set('favs',[...favs]);
+  document.querySelectorAll(`[data-fav="${CSS.escape(String(id))}"]`).forEach(b => {
+    const on = favs.has(k); b.setAttribute('aria-pressed', on);
+    b.textContent = b.classList.contains('star') ? (on?'★':'☆') : (on ? '★ Nei preferiti' : '☆ Aggiungi ai preferiti');
+  });
+  if (S.favOnly) render();
+}
 $('#sDist').onclick = () => { S.sort='dist'; changed(); };
 $('#sPrice').onclick = () => { S.sort='price'; changed(); };
+$('#mGps').onclick = () => setMode('gps');
+$('#mPlace').onclick = () => setMode('place');
+$('#mRoute').onclick = () => setMode('route');
 $('#tFilt').onclick = () => { const f=$('#filters'); f.hidden=!f.hidden; $('#tFilt').setAttribute('aria-expanded', !f.hidden); };
 $('#closeF').onclick = () => { $('#filters').hidden = true; $('#tFilt').setAttribute('aria-expanded','false'); };
 document.addEventListener('click', e => {
-  const c = e.target.closest('.chip');
-  if (c){ const set = S[c.dataset.g], v = c.dataset.v; set.has(v) ? set.delete(v) : set.add(v); changed(); return; }
-  const id = e.target.id;
-  if (id==='retry') pos ? load() : locate();
-  if (id==='goSet') openSettings();
-  if (id==='goDemo') loadDemo();
-  if (id==='resetF2') resetFilters();
-  const d = e.target.dataset?.del;
-  if (d!=null){ readTariffs(); tariffs.splice(+d,1); renderTariffs(); }
+  const t = e.target;
+  const f = t.closest('[data-fav]'); if (f){ e.stopPropagation(); toggleFav(f.dataset.fav); return; }
+  const c = t.closest('.chip[data-g]');
+  if (c){ if (c.dataset.g==='favOnly') S.favOnly = !S.favOnly; else { const set = S[c.dataset.g], v = c.dataset.v; set.has(v) ? set.delete(v) : set.add(v); } changed(); return; }
+  const cc = t.closest('[data-car]');
+  if (cc){ const v = cc.dataset.car, i = carDraft.indexOf(v); i<0 ? carDraft.push(v) : carDraft.splice(i,1); cc.setAttribute('aria-pressed', i<0); return; }
+  const sg = t.closest('[data-sug]'); if (sg){ pickPlace(+sg.dataset.sug); return; }
+  if (t.closest('a')) return;
+  const card = t.closest('.card'); if (card){ openDetail(card.dataset.id); return; }
+  if (t.id==='retry') refresh();
+  if (t.id==='goSet') openSettings();
+  if (t.id==='goDemo') loadDemo();
+  if (t.id==='resetF2') resetFilters();
+  if (t.dataset?.del!=null){ readTariffs(); tariffs.splice(+t.dataset.del,1); renderTariffs(); }
 });
-function resetFilters(){ S.cur.clear(); S.speed.clear(); S.brand.clear(); S.minKw=0; S.onlyPriced=false; S.onlyOp=true; changed(); }
 $('#resetF').onclick = resetFilters;
-$('#radius').onchange = e => { S.radius = +e.target.value; persist(); if (pos && !demo) load(); };
+$('#radius').onchange = e => { S.radius = +e.target.value; persist(); syncMode(); if (!demo) load(); };
 $('#minKw').onchange = e => { S.minKw = +e.target.value; changed(); };
-$('#onlyOp').onchange = e => { S.onlyOp = e.target.checked; changed(); };
-$('#onlyPriced').onchange = e => { S.onlyPriced = e.target.checked; changed(); };
-$('#refresh').onclick = locate;
+$('#minPts').onchange = e => { S.minPts = +e.target.value; changed(); };
+for (const k of ['onlyOp','onlyPriced','pub','free','h24','favOnly']) $('#'+k).onchange = e => { S[k] = e.target.checked; changed(); };
+$('#refresh').onclick = refresh;
 $('#openSet').onclick = openSettings;
 $('#closeSet').onclick = () => $('#dlg').close();
-$('#addT').onclick = () => { readTariffs(); tariffs.push({m:'',ac:null,dc:null,hpc:null}); renderTariffs(); };
+$('#dX').onclick = () => $('#det').close();
+for (const d of ['#dlg','#det']) $(d).addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$('#addT').onclick = () => { readTariffs(); tariffs.push({m:'',plan:'Abbonamento',ac:null,dc:null,hpc:null,fee:0,month:0}); renderTariffs(); $('#tList').lastElementChild?.scrollIntoView({block:'center'}); };
 $('#resetT').onclick = () => { tariffs = JSON.parse(JSON.stringify(DEFAULT_TARIFFS)); renderTariffs(); };
-$('#saveSet').onclick = () => {
-  readTariffs(); tariffs = tariffs.filter(t => t.m);
-  const newKey = $('#key').value.trim() || DEFAULT_KEY, keyChanged = newKey !== key;
-  key = newKey; kwh = Math.max(1, +$('#kwh').value || 30);
-  store.set('key',key); store.set('kwh',kwh); store.set('tariffs',tariffs);
-  $('#dlg').close();
-  if (keyChanged && key) pos ? load() : locate();
-  else if (stations.length) render();
-  else if (key) locate();
-};
 
-buildStaticChips(); buildBrandChips(); syncControls();
-key ? locate() : showKeyPrompt();
+// ---------- start ----------
+buildStaticChips(); buildBrandChips(); syncMode();
+const last = store.get('cache', null);
+if (last && last.k === `gps:${S.radius}` && last.st?.length){
+  stations = last.st; gps = {lat:last.lat, lon:last.lon, acc:0}; origin = {...gps, label:'La tua posizione'};
+  afterLoad();
+  setStatus($('#status').textContent + ' · ultimo elenco salvato, aggiorno…');
+}
+locate();
+if ('serviceWorker' in navigator && !inFrame && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 }
 </script>
 </body>
